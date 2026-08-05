@@ -1,150 +1,154 @@
 # 🕳️ Pothole Detection with YOLOv11
 
-A YOLOv11-based object detection project for identifying **potholes** in road images, integrated with **Ultralytics**, **Roboflow**, and annotated datasets.
+[![Python](https://img.shields.io/badge/Python-3.x-blue.svg)]()
+[![Ultralytics](https://img.shields.io/badge/Ultralytics-8.3-orange.svg)]()
+[![PyTorch](https://img.shields.io/badge/PyTorch-2.7-red.svg)]()
+[![Roboflow](https://img.shields.io/badge/Roboflow-1.1-purple.svg)]()
+[![FastAPI](https://img.shields.io/badge/FastAPI-0.115-teal.svg)]()
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+
+**Pothole Detection with YOLOv11** is a computer vision project that trains **YOLOv11 Medium and Large** models to detect potholes in road images. Using a custom Roboflow dataset exported in YOLO format and the Ultralytics training pipeline, it exposes two live inference endpoints via **FastAPI** for real-time pothole detection on images and videos.
 
 ---
 
-> Note: Don't forget to checkout my newly made custom dataset on roboflow.
+## ✨ Key Features
 
-**URL** = [https://app.roboflow.com/marwanswork/egyptian_license_plates_characters](https://app.roboflow.com/marwanswork/egyptian_license_plates_characters)
+### 🎯 1. Single-Class Object Detection
+- Detects a single class - `pothole` - from road surface imagery.
+- Bounding-box annotated results rendered as RGB PIL images.
+
+### ⚡ 2. Two YOLOv11 Variants
+- **YOLOv11m** (Medium): trained for 64 epochs at 640px (`runs/detect/train11`).
+- **YOLOv11l** (Large): trained for 64 epochs at 640px (`runs/detect/train15`).
+
+### 🔍 3. Roboflow Dataset Pipeline
+- Dataset labeled and exported via **Roboflow** in YOLO format.
+- Programmatic dataset download directly from the notebook using the Roboflow API.
+
+### 📊 4. FastAPI Inference API
+- `POST /predict_medium/` - YOLOv11m inference endpoint.
+- `POST /predict_large/` - YOLOv11l inference endpoint.
+- Both accept an uploaded image and return an annotated JPEG.
 
 ---
-## 🧠 Overview
 
-This project trains and evaluates a YOLOv11 model on a custom dataset of potholes. It uses Roboflow for dataset preparation and the Ultralytics YOLOv8 (YOLOv11-compatible) pipeline for training and inference.
+## 🏗️ System Architecture
 
----
-
-## 📁 Project Structure
-
+```mermaid
+graph TD
+    A[Roboflow Pothole Dataset] --> B[YOLOv11 Medium Training]
+    A --> C[YOLOv11 Large Training]
+    B --> D[best.pt train11]
+    C --> E[best.pt train15]
+    D --> F[FastAPI /predict_medium]
+    E --> G[FastAPI /predict_large]
 ```
-potholes_detection_yolov11/
-├── dataset/
-│ ├── train/
-│ ├── valid/
-│ ├── test/
-│ ├── data.yaml
-├── runs/
-│ └── detect/
-│     └── train11/
-│         └── weights/
-│             └── best.pt
-│     └── train15/
-│         └── weights/
-│             └── best.pt
-├── medium_inference.py
-├── large_inference.py
-├── README.md
-├── requirements.txt
-└── .gitignore
-```
 
 ---
 
-## 🧪 Key Features
+## 🛠️ Technology Stack
 
-- ✅ Single-class object detection (Pothole)
-- 📦 Dataset labeled and exported via **Roboflow** in YOLO format
-- 🧠 Custom training using **Ultralytics YOLO**
-- 📈 Real-time inference support on images, folders, and videos
-- 💾 Save and visualize predictions programmatically
+### Backend / Core
+- **Deep Learning**: Ultralytics 8.3.145 (YOLOv11m / YOLOv11l), PyTorch 2.7.0 + CUDA 11.8
+- **Computer Vision**: OpenCV, Pillow
+- **Dataset Preparation**: Roboflow 1.1.64
+
+### API / Interface
+- **Web API**: FastAPI 0.115.12 + Uvicorn 0.34.2
+- **Notebooks**: Jupyter (`main.ipynb` training workflow)
 
 ---
 
-## 🛠 Installation
+## 🚀 Getting Started
 
-### 1. Clone the Repository
+### Prerequisites
+- **Python 3.x**
+- **Roboflow API key** for downloading the pothole dataset
+- **CUDA-compatible GPU** (recommended)
 
-```
+### 1. Repository Setup
+```bash
 git clone https://github.com/MarwanAbdellah/Potholes_detection_YOLOv11.git
 cd Potholes_detection_YOLOv11
 ```
 
 ### 2. Create and Activate a Virtual Environment
-
-```
+```bash
 python -m venv venv
 ```
-
-- **Windows**: `venv\Scripts\activate`  
+- **Windows**: `venv\Scripts\activate`
 - **macOS/Linux**: `source venv/bin/activate`
 
 ### 3. Install Requirements
-
-```
+```bash
 pip install -r requirements.txt
 ```
 
----
+### 4. Download the Dataset & Train
+Open `main.ipynb` and run the cells - it downloads the dataset from Roboflow, then trains both YOLOv11 Medium (64 epochs, 640px) and YOLOv11 Large (64 epochs, 640px).
 
-## 🚀 Running Inference
-
-```
+### 5. Running Inference
+```python
 from ultralytics import YOLO
 from PIL import Image
 
-# Load trained model
+# YOLOv11 Medium
 model = YOLO("runs/detect/train11/weights/best.pt")
-
-# Run inference
 results = model("path/to/image.jpg")
 
-# Show annotated results
 img = Image.fromarray(results[0].plot())
 img.show()
-
-# Optionally save
 img.save("predicted.jpg")
 ```
+Or via the provided scripts:
+```bash
+python medium_inference.py
+python large_inference.py
+```
+
+### 6. FastAPI Inference
+```bash
+uvicorn app:app --reload
+```
+Open your browser at **http://127.0.0.1:8000/docs** and POST an image to `/predict_medium/` or `/predict_large/`.
 
 ---
 
-## 📊 Dataset Source
+## 🧪 Testing & Verification
 
-Dataset hosted via **Roboflow**:
+No automated test suite is included; verify the pipeline as follows:
 
-**URL:** `https://universe.roboflow.com/yolov8-uav/potholes-detect-uytky`
-
-Class annotations:
-
-| Class     | Description                            |
-|-----------|----------------------------------------|
-| `pothole` | Detected road surface damage or pothole |
+- **Training**: confirm both models finish training and weights exist under `runs/detect/train11` and `runs/detect/train15`.
+- **Inference**: run the inference snippets and visually confirm pothole bounding boxes are drawn correctly.
+- **API**: call `/predict_medium/` and `/predict_large/` via the FastAPI docs UI and confirm annotated JPEGs are returned.
 
 ---
 
-## 📦 Requirements
+## 📁 Project Structure
 
-```
-ultralytics
-roboflow
-pillow
-matplotlib
+```text
+Potholes_detection_YOLOv11/
+├── app.py                    # FastAPI inference server (two endpoints)
+├── medium_inference.py       # YOLOv11m inference helper (train11)
+├── large_inference.py        # YOLOv11l inference helper (train15)
+├── main.ipynb                # Dataset download + training notebook
+├── requirements.txt
+├── .gitignore                # Ignores runs/, dataset/, *.pt, *.jpg
+└── README.md
 ```
 
-Install using:
-
-```
-pip install -r requirements.txt
-```
+> Note: `dataset/` and `runs/` are gitignored - recreated by running `main.ipynb`.
 
 ---
 
-## 📌 .gitignore Suggestions
+## 👤 Author
 
-```
-__pycache__/
-.venv/
-*.pt
-runs/
-*.jpg
-*.log
-```
+**Marwan Abdellah**
+- **GitHub**: [@MarwanAbdellah](https://github.com/MarwanAbdellah)
+- **LinkedIn**: [Marwan Abdellah](https://www.linkedin.com/in/marwan-abdellah/)
 
 ---
 
-## 📬 Contact
+## 📄 License
 
-**Marwan Abdellah**  
-📧 [marawan.abdellah0@gmail.com](mailto:marawan.abdellah0@gmail.com)  
-🔗 GitHub: [@MarwanAbdellah](https://github.com/MarwanAbdellah)
+Distributed under the MIT License. See `LICENSE` for more information.
