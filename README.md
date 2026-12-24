@@ -63,7 +63,7 @@ graph TD
 
 ### Prerequisites
 - **Python 3.x**
-- **Roboflow API key** for downloading the pothole dataset
+- **Roboflow API key** in an environment variable named `ROBOFLOW_API_KEY`, for downloading the pothole dataset
 - **CUDA-compatible GPU** (recommended)
 
 ### 1. Repository Setup
@@ -111,6 +111,12 @@ python large_inference.py
 uvicorn app:app --reload
 ```
 Open your browser at **http://127.0.0.1:8000/docs** and POST an image to `/predict_medium/` or `/predict_large/`.
+
+---
+
+## 📈 Results
+
+> **Note:** Scores were not recorded when these models were trained, so there is no mAP, precision or recall to report. The trained weights are not in this repository either, so measuring them requires retraining with `main.ipynb`.
 
 ---
 
