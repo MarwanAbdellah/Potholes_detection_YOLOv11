@@ -116,7 +116,16 @@ Open your browser at **http://127.0.0.1:8000/docs** and POST an image to `/predi
 
 ## 📈 Results
 
-> **Note:** Scores were not recorded when these models were trained, so there is no mAP, precision or recall to report. The trained weights are not in this repository either, so measuring them requires retraining with `main.ipynb`.
+Scores on the 285 validation images (851 labelled objects), both models trained for 64 epochs at 640 px:
+
+| Model | mAP50 | mAP50-95 | Precision | Recall |
+|---|---|---|---|---|
+| YOLOv11l (`train15`) | 0.653 | 0.455 | 0.677 | 0.601 |
+| YOLOv11m (`train11`) | 0.631 | 0.447 | 0.673 | 0.585 |
+
+- These are the best-epoch scores. The same images were used to choose that epoch, so expect a lower score on new images. The test split has not been scored yet.
+- The Roboflow export has messy labels: 74 class names, most of them not potholes. The validation images use two of them (`0` with 769 objects and `Potholes` with 82), and the scores are the average of the two. Cleaning up the classes and retraining is the next step.
+- The trained weights are not in this repository.
 
 ---
 
